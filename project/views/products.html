@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Управление продуктами</title>
+    <link rel="stylesheet" type="text/css" href="/css/style.css"/>
+</head>
+<body>
+    <header>
+        <h1>Управление продуктами</h1>
+    </header>
+    <form action="/api/product/create" method="post">
+        <label for="name">Название продукта:</label>
+        <input type="text" id="name" name="name" required/>
+        <label for="cost">Стоимость продукта:</label>
+        <input type="number" step="any" id="cost" name="cost" required/>
+        <label for="category">Категория продукта:</label>
+        <select id="category" name="category">
+            <?php
+            include '../config.php';
+            $categories = $pdo->query("SELECT * FROM categories")->fetchAll();
+            foreach ($categories as $cat):
+            ?>
+                <option value="<?=$cat['id'];?>"><?=$cat['name'];?></option>
+            <?php endforeach;?>
+        </select>
+        <button type="submit">Создать продукт</button>
+    </form>
+    <table border="1">
+        <caption>Список продуктов</caption>
+        <thead>
+            <tr>
+                <th>№</th>
+                <th>Название</th>
+                <th>Стоимость</th>
+                <th>Категория</th>
+                <th>Действия</th>
+            </tr>
+        </thead>
+        <tbody>
+            <?php
+            include '../config.php';
+            $products = $pdo->query("SELECT p.*, c.name AS category_name FROM products p JOIN categories c ON p.category_id=c.id")->fetchAll();
+            foreach ($products as $prod):
+            ?>
+                <tr>
+                    <td><?=$prod['id'];?></td>
+                    <td><?=$prod['name'];?></td>
+                    <td><?=$prod['cost'];?></td>
+                    <td><?=$prod['category_name'];?></td>
+                    <td>
+                        <a href="/api/product/edit?id=<?=$prod['id'];?>">Редактировать</a>
+                        <a href="/api/product/delete?id=<?=$prod['id'];?>" onclick="return confirm('Вы действительно хотите удалить этот продукт?');">Удалить</a>
+                    </td>
+                </tr>
+            <?php endforeach;?>
+        </tbody>
+    </table>
+</body>
+</html>

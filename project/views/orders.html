@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Управление заказами</title>
+    <link rel="stylesheet" type="text/css" href="/css/style.css"/>
+</head>
+<body>
+    <header>
+        <h1>Управление заказами</h1>
+    </header>
+    <form action="/api/order/create" method="post">
+        <label for="customer_id">Заказчик:</label>
+        <select id="customer_id" name="customer_id">
+            <?php
+            include '../config.php';
+            $customers = $pdo->query("SELECT * FROM customers")->fetchAll();
+            foreach ($customers as $cust):
+            ?>
+                <option value="<?=$cust['id'];?>"><?=$cust['first_name'].' '.$cust['last_name'];?></option>
+            <?php endforeach;?>
+        </select>
+        <label for="due_date">Срок выполнения:</label>
+        <input type="date" id="due_date" name="due_date" required/>
+        <label for="amount">Сумма заказа:</label>
+        <input type="number" step="any" id="amount" name="amount" required/>
+        <button type="submit">Создать заказ</button>
+    </form>
+    <table border="1">
+        <caption>Список заказов</caption>
+        <thead>
+            <tr>
+                <th>№</th>
+                <th>Заказчик</th>
+                <th>Срок выполнения</th>
+                <th>Сумма</th>
+                <th>Действия</th>
+            </tr>
+        </thead>
+        <tbody>
+            <?php
+            include '../config.php';
+            $orders = $pdo->query("SELECT o.*, CONCAT(c.first_name,' ',c.last_name) AS customer_name FROM orders o JOIN customers c ON o.customer_id=c.id")->fetchAll();
+            foreach ($orders as $ord):
+            ?>
+                <tr>
+                    <td><?=$ord['id'];?></td>
+                    <td><?=$ord['customer_name'];?></td>
+                    <td><?=$ord['due_date'];?></td>
+                    <td><?=$ord['amount'];?></td>
+                    <td>
+                        <a href="/api/order/edit?id=<?=$ord['id'];?>">Редактировать</a>
+                        <a href="/api/order/delete?id=<?=$ord['id'];?>" onclick="return confirm('Вы действительно хотите удалить этот заказ?');">Удалить</a>
+                    </td>
+                </tr>
+            <?php endforeach;?>
+        </tbody>
+    </table>
+</body>
+</html>

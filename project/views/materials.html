@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Управление материалами</title>
+    <link rel="stylesheet" type="text/css" href="/css/style.css"/>
+</head>
+<body>
+    <header>
+        <h1>Управление материалами</h1>
+    </header>
+    <form action="/api/material/create" method="post">
+        <label for="name">Наименование материала:</label>
+        <input type="text" id="name" name="name" required/>
+        <label for="quantity">Количество:</label>
+        <input type="number" step="any" id="quantity" name="quantity" required/>
+        <label for="unit_price">Цена за единицу:</label>
+        <input type="number" step="any" id="unit_price" name="unit_price" required/>
+        <button type="submit">Создать материал</button>
+    </form>
+    <table border="1">
+        <caption>Список материалов</caption>
+        <thead>
+            <tr>
+                <th>№</th>
+                <th>Наименование</th>
+                <th>Количество</th>
+                <th>Цена за ед.</th>
+                <th>Действия</th>
+            </tr>
+        </thead>
+        <tbody>
+            <?php
+            include '../config.php';
+            $materials = $pdo->query("SELECT * FROM materials")->fetchAll();
+            foreach ($materials as $mat):
+            ?>
+                <tr>
+                    <td><?=$mat['id'];?></td>
+                    <td><?=$mat['name'];?></td>
+                    <td><?=$mat['quantity'];?></td>
+                    <td><?=$mat['unit_price'];?></td>
+                    <td>
+                        <a href="/api/material/edit?id=<?=$mat['id'];?>">Редактировать</a>
+                        <a href="/api/material/delete?id=<?=$mat['id'];?>" onclick="return confirm('Вы действительно хотите удалить этот материал?');">Удалить</a>
+                    </td>
+                </tr>
+            <?php endforeach;?>
+        </tbody>
+    </table>
+</body>
+</html>
